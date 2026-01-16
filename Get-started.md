@@ -47,3 +47,78 @@ Since all the LBL `.rdb` are formated the same way, I've built the `__init__` fu
         self.yerr = self.data[self._svarname]
         self.outdir = cwd + 'out/'     #default out dir
 ```
+
+# Create your python file 
+Create a python file to run the GP. The file `GP_GJ1289.py` of this repository is an example.  
+## imports
+on the first lines, import the following stuff 
+```
+import warnings
+warnings.filterwarnings("ignore")
+from scipy import stats
+from loguniform import LogUniform, ModifiedLogUniform
+import sys
+import os
+```
+then import the main code by specifying its path : 
+```
+sys.path.append(os.path.abspath("/media/paulch/One Touch3/GP_temp_config/")) #path to the code
+from GtemP import *
+```
+## Load data & initialization 
+This implementation is built in a way to use `.rdb` files produced by [LBL](https://github.com/njcuk9999/lbl) from reduced SPIRou observations.
+Since all the LBL `.rdb` are formatted the same way, I've built the `__init__` function to load the data by only specifying the star's name and the variable names.
+```
+target = 'GJ1289' # target name
+template = target          # template name (often the same as the target)
+
+variable = 'DTEMP3000'      # select your metric
+variable_err = 'sDTEMP3000' # select its errs
+
+yourGP = GP_Object(target, template, variable, variable_err)
+```
+You can specify your output directory if you don't want to use the default one 
+```
+yourGP.outdir = '/media/paulch/One Touch3/GP_temp_config/out/' # your output directory
+```
+## Prior distribution 
+you can symply use the default prior distribution using :
+```
+yourGP.default_hyperparam()
+```
+where default priors are :
+```
+self.n_eta1 = ModifiedLogUniform(y_sig, 2*y_ptp) #(Amplitude)
+self.n_eta2 = stats.loguniform(t_av, 10*t_span)  #(Evolution timescale)
+self.n_eta3 = stats.uniform(2, 200)              #(Rotation period)
+self.n_eta4 = stats.loguniform(0.1, 5)           #(Smoothong Factor)
+self.jitter = ModifiedLogUniform(y_sig, 2*y_ptp)
+```
+or can set manually the distribution of some or all the priors
+```
+yourGP.n_eta2 = stats.norm(300, 14)
+yourGP.n_eta3 = stats.norm(38.8, 4)
+```
+you can also fix some hyperparameter
+```
+yourGP.fixed_params = {"n_eta1": None,
+                       "n_eta2": 300,       # fixed
+                       "n_eta3": None,
+                       "n_eta4": 1          # fixed
+                       "jitter": None      
+                       }
+```
+## set-up the MCMC
+set up the MCMC by setting the number of steps and the number of steps in the burn-in phase 
+```
+yourGP.run_emcee(niter=20000, discard=2000)
+```
+If not specified, Default are `niter=10000` and `discard=1000` . 
+
+## save results
+to save all the results, simply call 
+```
+yourGP.save_results()
+```
+and that's it ! 
+## Now just run the python file you've created and wait for the results ! 
