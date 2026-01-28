@@ -104,7 +104,7 @@ you can also fix some hyperparameter
 yourGP.fixed_params = {"n_eta1": None,
                        "n_eta2": 300,       # fixed
                        "n_eta3": None,
-                       "n_eta4": 1          # fixed
+                       "n_eta4": 1,         # fixed
                        "jitter": None      
                        }
 ```
